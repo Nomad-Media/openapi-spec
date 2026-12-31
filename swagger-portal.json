@@ -18740,6 +18740,125 @@
         }
       }
     },
+    "/media/item/external/{externalId}": {
+      "get": {
+        "tags": [
+          "Media"
+        ],
+        "summary": "Retrieves a title by its ID in another system.",
+        "description": "\r\n<b>Behavior:</b> Returns the same details as `media/item/{fullSlugOrId}` for the series, season, episode or video\r\n            whose external ID is `externalId`. The whole ID must match; upper and lower case are the same. The fields that hold\r\n            external IDs are set by the `externalIdFields` setting. To read several titles at once, send `externalIds` to\r\n            `media/search`.\r\n\r\n<b>Authorization:</b> No authentication required. This endpoint is publicly accessible.\r\n\r\n<b>Side Effects:</b> None. This is a read-only operation.\r\n\r\n<b>Error Scenarios:</b> Returns 404 if no title has the external ID, or if the title has no open availability window for `territoryId`. Returns 409 if more than one title has it. Returns 400 for an unknown `destination`, and 401 or 403 for a Preview destination or `live` without the Media Preview role.",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "description": "The title's ID in the other system, URL encoded.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "languageId",
+            "in": "query",
+            "description": "Optional language of the response. When omitted, the site's default language is used.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "territoryId",
+            "in": "query",
+            "description": "Optional territory (Territory master ID). The response's `availability` lists that territory's windows, and seasons and episodes are filtered by it. When omitted, nothing is filtered by territory.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "destination",
+            "in": "query",
+            "description": "Optional publication destination to read (`live` reads every record live). When omitted, the default destination is read.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request was successful.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaItemModel"
+                }
+              }
+            },
+            "headers": {
+              "X-Nomad-Publication": {
+                "description": "The publication the response was read from, as `{destination};{sequence}`, or `live`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request due to invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A Preview destination or `live` was asked for without signing in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user does not have the Media Preview role needed for a Preview destination or `live`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No title has the external ID, or it is not available in the territory.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "More than one title has the external ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unknown error occurred."
+          }
+        }
+      }
+    },
     "/media/content/{fullSlugOrId}": {
       "get": {
         "tags": [
@@ -35190,6 +35309,11 @@
             "format": "uuid",
             "nullable": true
           },
+          "externalId": {
+            "type": "string",
+            "description": "Gets or sets the title's ID in another system, for example the customer's own content ID. Only series, seasons,\r\nepisodes and videos have one.",
+            "nullable": true
+          },
           "languageId": {
             "type": "string",
             "description": "Gets or sets the language of the returned record (the requested language, or the original's when it has no version in it).",
@@ -39868,6 +39992,11 @@
             "format": "uuid",
             "nullable": true
           },
+          "externalId": {
+            "type": "string",
+            "description": "Gets or sets the title's ID in another system, for example the customer's own content ID. Only series, seasons,\r\nepisodes and videos have one.",
+            "nullable": true
+          },
           "languageId": {
             "type": "string",
             "description": "Gets or sets the language of the returned record (the requested language, or the original's when it has no version in it).",
@@ -40576,6 +40705,14 @@
               "format": "uuid"
             },
             "description": "Gets or sets the uuidSearchField values to limit the search by.",
+            "nullable": true
+          },
+          "externalIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Gets or sets the external IDs to limit the search by: only series, seasons, episodes and videos with one of these IDs\r\nfrom another system are returned. The whole ID must match; upper and lower case are the same. IDs that match nothing\r\nare left out of the results.",
             "nullable": true
           },
           "languageId": {
@@ -42156,6 +42293,11 @@
           "relatedMediaItemId": {
             "type": "string",
             "format": "uuid",
+            "nullable": true
+          },
+          "externalId": {
+            "type": "string",
+            "description": "Gets or sets the title's ID in another system, for example the customer's own content ID. Only series, seasons,\r\nepisodes and videos have one.",
             "nullable": true
           },
           "languageId": {

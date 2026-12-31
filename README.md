@@ -1,6 +1,6 @@
 # REST API OpenAPI Spec
 
-**Version:** 2026.12.0
+**Version:** 2026.12.0 (30 December 2026: titles by external ID)
 
 Raw backend REST API specs for the Nomad Media services.
 

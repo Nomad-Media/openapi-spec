@@ -24909,6 +24909,11 @@
             "format": "uuid",
             "nullable": true
           },
+          "externalId": {
+            "type": "string",
+            "description": "Gets or sets the title's ID in another system, for example the customer's own content ID. Only series, seasons,\r\nepisodes and videos have one.",
+            "nullable": true
+          },
           "languageId": {
             "type": "string",
             "description": "Gets or sets the language of the returned record (the requested language, or the original's when it has no version in it).",
